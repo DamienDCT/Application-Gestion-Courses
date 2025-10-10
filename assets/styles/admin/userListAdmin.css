@@ -1,0 +1,81 @@
+.user-list-container {
+  grid-column: 1 / 9;
+  grid-row: 1 / 9;
+
+  align-self: stretch;
+  justify-self: stretch;
+
+  width: 100%;
+  max-height: 100%; /* <- ajoute ça */
+  display: flex;
+  flex-direction: column;
+
+  box-sizing: border-box;
+
+  border-radius: 24px;
+  padding: 24px;
+  color: white;
+}
+
+/** Top bar **/
+
+.top-bar {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+/** Header **/
+
+.user-title {
+  font-size: 1.5rem;
+  align-self: flex-start;
+  margin-top: 0.5%;
+  margin-bottom: 4%;
+  font-weight: 500;
+}
+
+/** Table header **/
+
+.user-list-header {
+  display: grid;
+  grid-template-columns: 0.5fr 1fr 1fr 0.5fr 0.3fr;
+  padding: 10px 20px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+span.user-column-title {
+  color: white;
+  padding-bottom: 10px;
+}
+
+/** List of times **/
+
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-grow: 1;
+  overflow-y: none;
+}
+
+.user-list > .pb-row:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.user-list > .pb-row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.user-list-wrapper {
+  position: relative;
+  min-height: 200px; 
+}
+
+.pagination {
+  margin-top: 0px !important;
+}

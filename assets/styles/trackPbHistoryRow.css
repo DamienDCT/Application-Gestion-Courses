@@ -1,0 +1,73 @@
+.track-pb-history-row {
+  position: relative; /* important */
+  display: grid;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 10px 20px;
+  min-height: 61px;
+  max-height: 61px;
+
+  transition: all 0.25s ease;
+  border-radius: 12px;
+
+}
+
+.track-pb-history-row a {
+  color: white;
+}
+
+.track-pb-history-row:hover .track-pb-history-image img {
+  max-height: 185px; /* même hauteur que .track-pb-history-row:hover */
+}
+
+.track-pb-history-image img {
+  width: 400px; /* adapte selon besoin */
+  max-width: 400px; 
+  /* height: auto;; */
+  max-height: 150px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  z-index: 100;
+  align-self: center;
+  transition: all 0.3s ease;
+}
+
+.track-pb-history-image {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.track-pb-history-name {
+  align-self: center;
+}
+
+
+.track-pb-history-detail {
+  text-align: left;
+  /* padding-left: 10px; */
+}
+
+.track-pb-history-forward {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    z-index: 50;
+}
+
+.track-pb-history-cup {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+}
+
+.track-time {
+  font-size: 20px;
+  font-weight: var(--bold-font-weight);;
+}

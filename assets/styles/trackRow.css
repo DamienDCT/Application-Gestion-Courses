@@ -1,0 +1,72 @@
+.track-row {
+  position: relative; /* important */
+  display: grid;
+grid-template-columns: 3fr 0.8fr 0.8fr 0.5fr 0.3fr;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 5px 7px;
+  min-height: 150px;
+  max-height: 150px;
+
+  transition: all 0.25s ease;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+
+}
+
+.track-row:hover {
+    background: rgba(255, 255, 255, 0.15);
+    min-height: 185px;
+    max-height: 185px;
+}
+
+.track-row:hover .track-image img {
+  max-height: 185px; /* même hauteur que .track-row:hover */
+}
+
+.track-image img {
+  width: 400px; /* adapte selon besoin */
+  max-width: 400px; 
+  /* height: auto;; */
+  max-height: 150px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  z-index: 100;
+  align-self: center;
+  transition: all 0.3s ease;
+}
+
+.track-image {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.track-name {
+  align-self: center;
+}
+
+
+.track-detail {
+  text-align: left;
+  /* padding-left: 10px; */
+}
+
+.track-forward {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    z-index: 50;
+}
+
+.track-cup {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+}

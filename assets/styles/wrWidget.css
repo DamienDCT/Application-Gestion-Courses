@@ -1,0 +1,21 @@
+.wr-container {
+  grid-column: 6 / 7;
+  grid-row: 1 / 2;
+  border-radius: 24px;
+  display:flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  color: white;
+
+}
+
+.wr-title {
+    font-weight: var(--bold-font-weight);
+    font-size: 28px;
+}
+
+.wr-time {
+    font-size: 20px;
+}

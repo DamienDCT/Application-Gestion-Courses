@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% block title %}DarioKart - Connexion{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const passwordInput = document.getElementById("inputPassword");
+            const toggleIcon = document.getElementById("togglePassword");
+
+            toggleIcon.addEventListener("click", function () {
+                const isPassword = passwordInput.type === "password";
+                passwordInput.type = isPassword ? "text" : "password";
+
+                // Toggle icon
+                toggleIcon.classList.toggle("fa-eye-slash", !isPassword);
+                toggleIcon.classList.toggle("fa-eye", isPassword);
+            });
+        });
+    </script>
+{% endblock %}
+
+{% block body %}
+    <div class="main-container">
+        <div class="app-wrapper border-gradient-base">
+            <div class="form-content">
+                <form method="post">
+                    {% if error %}
+                        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                    {% endif %}
+
+                    <div class="form-title">
+                        <span>Se connecter</span>
+                    </div> 
+
+                    <div class="form-fields">
+                        <div class="form-item">
+                            <label for="inputUsername">Pseudo</label>
+                            <div class="input-password-container">
+                                <input type="text" value="{{ last_username }}" name="username" id="inputUsername" class="form-control" autocomplete="username" required autofocus>
+                            </div>
+
+                            
+                        </div>
+                        <div class="form-item">
+                            <label for="inputPassword">Mot de passe</label>
+                            <div class="input-password-container">
+                                <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
+                                <span id="togglePassword" class="faIconTwig fa-lg fa-solid fa fa-eye-slash"></span>
+                            </div>
+                        </div>
+                        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+                    </div>
+                    <div class="form-submit-part">
+                        <button type="submit">
+                            Se connecter
+                        </button>
+          
+                    </div>
+                </form>
+                <div class="register-link">
+                    Pas de compte ? <a href="/register"> S'inscrire</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

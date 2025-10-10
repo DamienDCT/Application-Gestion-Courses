@@ -1,0 +1,37 @@
+.registration-modal {
+  text-align: center;
+}
+
+.registration-modal h2 {
+  font-size: 1.5rem;
+  font-weight: var(--bold-font-weight);
+  color: white;
+  margin-bottom: 0.5rem;
+}
+
+.registration-modal p {
+  color: #d1d5db; /* gris clair */
+}
+
+.swal-confirm-btn {
+  background-color: #10b981;
+  color: white;
+  padding: 10px 30px;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+  max-width: 200px;
+  height: 100%;
+  max-height: 100px;
+  margin: 0 auto;
+  display: block;
+  transition: background-color 0.2s ease;
+}
+
+.swal-confirm-btn:hover {
+  background-color: #059669;
+}

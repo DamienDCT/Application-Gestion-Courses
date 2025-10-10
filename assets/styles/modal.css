@@ -1,0 +1,37 @@
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal-container {
+  background: #252525;
+  padding: 1.5rem 3rem 3rem 3rem;
+  border-radius: 12px;
+  width: 500px;
+  color: white;
+  position: relative;
+  z-index: 10000;
+}
+
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.modal-content {
+  margin-top: 1.5rem;
+}
