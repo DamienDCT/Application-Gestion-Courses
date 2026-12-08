@@ -3,11 +3,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import '../styles/dropdown.css';
 
+function capitalize(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
 function DropdownButton({ onSortChange, selectedSort, filters = [] }) {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef(null);
-
-  // console.log("filters = " + Object.values(filters[0]) + " " + Object.values(filters[1]));
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -19,51 +21,37 @@ function DropdownButton({ onSortChange, selectedSort, filters = [] }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleSortChange = (newSort) => {
-    if (newSort.toLowerCase() === selectedSort.toLowerCase()) {
-      setIsOpen(false);
-      document.getElementsByClassName("chevron")[0].classList.remove("chevron-up");
-      document.getElementsByClassName("chevron")[0].classList.add("chevron-down");
-      return;
+  const handleSortChange = (newValue) => {
+    if (newValue !== selectedSort) {
+      onSortChange(newValue); // valeur brute, sans toLowerCase
     }
-
-    onSortChange(newSort.toLowerCase());
     setIsOpen(false);
-    document.getElementsByClassName("chevron")[0].classList.remove("chevron-up");
-    document.getElementsByClassName("chevron")[0].classList.add("chevron-down");
   };
 
-  const openDropdown = () => {
-    setIsOpen(!isOpen);
-    if(isOpen)
-    {
-      document.getElementsByClassName("chevron")[0].classList.add("chevron-up");
-      document.getElementsByClassName("chevron")[0].classList.remove("chevron-down");
-    }
-  };
+  // Le label affiché vient de l'objet sélectionné
+  const selectedFilter = filters.find(f => f.dropdownValue === selectedSort);
+  const buttonLabel = selectedFilter
+    ? (selectedFilter.dropdownLabel ?? capitalize(String(selectedFilter.dropdownValue)))
+    : capitalize(String(selectedSort));
 
   return (
     <div className="dropdown-wrapper" ref={ref}>
-      <div className="dropdown-button border-gradient" onClick={() => openDropdown()}>
-        {selectedSort.charAt(0).toUpperCase() + selectedSort.slice(1)} 
-        <span className={`chevron ${isOpen ? "chevron-up" : "chevron-down"}`}>
+      <div className="dropdown-button border-gradient" onClick={() => setIsOpen(open => !open)}>
+        {buttonLabel}
+        <span className={`chevron ${isOpen ? 'chevron-up' : 'chevron-down'}`}>
           <FontAwesomeIcon icon={faChevronDown} color="white" />
         </span>
       </div>
       {isOpen && (
         <div className="dropdown-floating">
-          { filters.length > 0 && filters.map((value, index) => {
-            // if(dropdownLabel.length > 15)
-            // {
-              
-            // }
-
-            return(
-              <div key={index} onClick={() => handleSortChange(value.dropdownValue)}>
-                { value.dropdownLabel === null ? value.dropdownValue.charAt(0).toUpperCase() + value.dropdownValue.slice(1) : value.dropdownLabel }
-              </div>
-            );
-          })}
+          {filters.map(value => (
+            <div
+              key={value.dropdownValue}
+              onClick={() => handleSortChange(value.dropdownValue)}
+            >
+              {value.dropdownLabel ?? capitalize(String(value.dropdownValue))}
+            </div>
+          ))}
         </div>
       )}
     </div>

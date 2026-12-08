@@ -116,7 +116,7 @@ const { min, max } = getYBounds(currentWeekAverages);
         },
       },
     },
-    backgroundColor: '#000000', // Chart.js ne gère pas directement le fond ici
+    backgroundColor: '#000000', 
   };
 
     const nextWeek = getNextWeek(currentWeek);

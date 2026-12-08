@@ -155,3 +155,28 @@
 .select-container .form-input {
   min-width: 100%;
 }
+
+.form-textarea-wrapper {
+  width: 80%;
+  display: flex;
+  gap: 2px;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.form-textarea {
+    width: 100%;
+    box-sizing: border-box;
+
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 1.4;
+
+    min-height: 150px;
+    max-height: 200px;
+
+    resize: vertical;
+    overflow-y: auto;
+}

@@ -132,6 +132,7 @@ class PersonalBestController extends AbstractController
         $sortBy         = $content['sortBy']; 
         $flagOldPb      = $content['flagOldPb'];
         $trackFilter    = $content['trackFilter'];
+        $statutSort     = $content['statutSortBy'];
         
         $page           = $content['currentPage'];
         $limit          = $content['limit'];
@@ -155,9 +156,9 @@ class PersonalBestController extends AbstractController
         // dd($content);
 
 
-        $bests      = $personalBestService->getPBForUser($user, $sortBy, $flagOldPb, $offset, $limit, $trackFilter);
+        $bests      = $personalBestService->getPBForUser($user, $sortBy, $flagOldPb, $offset, $limit, $trackFilter, $statutSort);
    
-        $totalCount = $personalBestRepository->countByUser($user, $trackFilter, $flagOldPb);
+        $totalCount = $personalBestRepository->countByUser($user, $trackFilter, $flagOldPb, $statutSort);
 
         $totalPages = (int) ceil($totalCount / $limit);
 

@@ -16,6 +16,7 @@ function PBList({ username, userId, isCurrentUser }) {
   const [personalBests, setPersonalBests]               = useState(null);
   const [error, setError]                               = useState(null);
   const [sortBy, setSortBy]                             = useState('temps');
+  const [statutSortBy, setStatutSortBy]                 = useState('approved');
   const [loading, setLoading]                           = useState(true);
   const [flagOldPb, setFlagOldPb]                       = useState(false);
   const [tracks, setTracks]                             = useState(null);
@@ -34,27 +35,45 @@ function PBList({ username, userId, isCurrentUser }) {
 
   const filters = [
     {
-      'dropdownValue': 'temps',
-      'dropdownLabel' : null,
+      dropdownValue: 'temps',
+      dropdownLabel : "Temps",
     },
     {
-      'dropdownValue': 'nom',
-      'dropdownLabel' : 'Nom de la course',
+      dropdownValue: 'nom',
+      dropdownLabel : 'Nom de la course',
     },
     {
-      'dropdownValue': 'rank',
-      'dropdownLabel': null,
+      dropdownValue: 'rank',
+      dropdownLabel: "Rang",
     }
   ]
 
+  const statutFilters = [
+    {
+      dropdownValue: "approved",
+      dropdownLabel: "Approuvé",
+    },
+    {
+      dropdownValue: "refused",
+      dropdownLabel: "Refusé",
+    },
+    {
+      dropdownValue: "pending",
+      dropdownLabel: "En attente",
+    }
+  ]
   const handleSortChange = (newSort) => {
     setSortBy(newSort);
   };
 
+  const handleStatutSortChange = (newStatut) => {
+    setStatutSortBy(newStatut);
+  }
+
   const reloadPBs = () => {
     setLoading(true);
     setError(null);
-    fetchPersonalBestsByUser(username || '', sortBy, flagOldPb, currentPage, limitByPage, trackFilterSelection)
+    fetchPersonalBestsByUser(username || '', sortBy, flagOldPb, currentPage, limitByPage, trackFilterSelection, statutSortBy)
       .then(data => {
         setPersonalBests(data.results);
         setTotalPages(data.totalPages);
@@ -65,7 +84,7 @@ function PBList({ username, userId, isCurrentUser }) {
 
   useEffect(() => {
     reloadPBs();
-  }, [sortBy, flagOldPb, currentPage, trackFilterSelection]);
+  }, [sortBy, flagOldPb, currentPage, trackFilterSelection, statutSortBy]);
 
   useEffect(() => {
     fetchTracks()
@@ -136,6 +155,10 @@ function PBList({ username, userId, isCurrentUser }) {
               <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
                 <PersonalBestAjouter tracks={tracks} onSuccess={() => { setModalOpen(false); reloadPBs(); } } />
               </Modal>
+
+              {/* Filtrer pour avoir ses temps refusés */}
+              <DropdownButton onSortChange={handleStatutSortChange} selectedSort={statutSortBy} filters={statutFilters} />
+              
             </>
           )}
           <DropdownButton onSortChange={handleSortChange} selectedSort={sortBy} filters={filters} />

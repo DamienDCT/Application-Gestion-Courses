@@ -25,7 +25,7 @@ function Navbar({ isUserAdmin }) {
             </a>
           </Tippy>
           <Tippy content="Profil" placement='right'>
-            <a href="/" className="navbar-logo-grow">
+            <a href="/profile" className="navbar-logo-grow">
               <FontAwesomeIcon icon={faUser} color="white" size="lg"/>
             </a>
           </Tippy>

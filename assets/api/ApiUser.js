@@ -2,9 +2,10 @@ import Character from '../object/Character.js';
 import Kart from '../object/Kart.js';
 import Track from '../object/Track.js';
 import User from '../object/User.js';
+import { API_BASE } from '../context.js';
 
 export async function fetchUser(username) {
-  const response = await fetch('/api/user/' + username);
+  const response = await fetch(`${API_BASE}/api/user/${username}`);
   const data = await response.json();
 
   const user = data['user'];
@@ -12,15 +13,24 @@ export async function fetchUser(username) {
 }
 
 export async function checkUserConnected() {
-  const response = await fetch('/api/verify-connection/user/');
+  const response = await fetch(`${API_BASE}/api/verify-connection/user/`);
   const data = await response.json();
 
   const userConnected = data['userConnected'];
   return userConnected;
 }
 
+
+export async function getConnectedUser() {
+  const response = await fetch(`${API_BASE}/api/verify-connection/user/`);
+  const data = await response.json();
+
+  const user = data['user'];
+  return user;
+}
+
 export async function fetchMatchingUsers(matchingValue = "") {
-  const response = await fetch('/api/user/get-matching/', {
+  const response = await fetch(`${API_BASE}/api/user/get-matching/`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -37,7 +47,7 @@ export async function fetchMatchingUsers(matchingValue = "") {
 }
 
 export async function fetchAllUsers(page, limit){
-  const response = await fetch('/api/admin/get-all-users/', {
+  const response = await fetch(`${API_BASE}/api/admin/get-all-users/`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -89,4 +99,21 @@ export async function fetchAllUsers(page, limit){
 		currentPage: data.currentPage || page,
 		totalCount: data.totalCount || users.length
 	};
+}
+
+export async function savePreferences(preferences) {
+  const response = await fetch(`${API_BASE}/api/user/save-preferences/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ 
+        preferences: preferences, 
+    })
+  });
+  const data = await response.json();
+
+  console.log(data);
+  const user = data['user'];
+  return user;
 }

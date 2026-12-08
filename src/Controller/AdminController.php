@@ -254,19 +254,20 @@ class AdminController extends AbstractController
         // dd($request->getContent());
         $content        = json_decode($request->getContent(), true);
         $sortBy         = $content['sortBy']; 
-        $flagOldPb      = $content['flagOldPb'];
         $trackFilter    = $content['trackFilter'];
-        
+        $usernameFilter = $content['usernameFilter'];
+
         $page           = $content['currentPage'];
         $limit          = $content['limit'];
+        $flagPBValider  = $content['flagPBValider'];
         $offset         = ($page - 1) * $limit;
 
         // dd($content);
 
 
-        $bests      = $personalBestService->adminGetPB($sortBy, $flagOldPb, $offset, $limit, $trackFilter);
+        $bests      = $personalBestService->adminGetPB($sortBy, $offset, $limit, $trackFilter, $usernameFilter, $flagPBValider);
    
-        $totalCount = $personalBestRepository->adminCountPB($trackFilter, $flagOldPb);
+        $totalCount = $personalBestRepository->adminCountPB($trackFilter, $usernameFilter, $flagPBValider);
 
         $totalPages = (int) ceil($totalCount / $limit);
 

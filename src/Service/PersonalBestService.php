@@ -18,14 +18,16 @@ class PersonalBestService
     /**
      * Récupère les données du dashboard pour un utilisateur donné.
      */
-    public function getPBForUser(User $user, string $sortBy, bool $flagOldPb, int $offset, int $limit, string $trackFilter): array
+    public function getPBForUser(User $user, string $sortBy, bool $flagOldPb, int $offset, int $limit, string $trackFilter, string $statutSort): array
     {
     //    dd($sortBy);
-        $rawPBs = $this->pbRepo->getAllPersonalBestsWithRankForUser($user, $sortBy, $flagOldPb, $offset, $limit, $trackFilter);
+        $rawPBs = $this->pbRepo->getAllPersonalBestsWithRankForUser($user, $sortBy, $flagOldPb, $offset, $limit, $trackFilter, $statutSort);
         $result = [];
 
+        // dump(count($rawPBs));
+        // dd($rawPBs);
+
         foreach ($rawPBs as $row) {
-            // Tu peux aller chercher les splits par PB ID ici si tu veux les inclure
             $pb = $this->pbRepo->find($row['pb_id']); 
 
             $splits = $pb->getSplits()
@@ -65,11 +67,12 @@ class PersonalBestService
     /**
      * Récupère les données du dashboard pour un utilisateur donné.
      */
-    public function adminGetPB(string $sortBy, bool $flagOldPb, int $offset, int $limit, string $trackFilter): array
+    public function adminGetPB(string $sortBy, int $offset, int $limit, string $trackFilter, string $usernameFilter, bool $flagPBValider): array
     {
     //    dd($sortBy);
-        $rawPBs = $this->pbRepo->getAllPersonalBests($sortBy, $flagOldPb, $offset, $limit, $trackFilter);
+        $rawPBs = $this->pbRepo->getAllPersonalBests($sortBy, $offset, $limit, $trackFilter, $flagPBValider, $usernameFilter);
         $result = [];
+        // dd($rawPBs);
 
         foreach ($rawPBs as $row) {
             // Tu peux aller chercher les splits par PB ID ici si tu veux les inclure

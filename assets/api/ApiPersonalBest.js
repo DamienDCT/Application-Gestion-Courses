@@ -1,6 +1,7 @@
 import { use } from 'react';
 import PersonalBest from '../object/PersonalBest.js';
 import User from '../object/User.js';
+import { API_BASE } from '../context.js';
 
 export async function fetchTracks() {
   const response = await fetch('/api/tracks');
@@ -13,8 +14,8 @@ export async function fetchTracks() {
   return tracks;
 }
 
-export async function fetchPersonalBestsByUser(id, sortBy, flagOldPb, currentPage, limitByPage, trackFilter) {
-	const response = await fetch('/api/personal-bests/list/', {
+export async function fetchPersonalBestsByUser(id, sortBy, flagOldPb, currentPage, limitByPage, trackFilter, statutSortBy) {
+	const response = await fetch(`${API_BASE}/api/personal-bests/list/`, {
 		method: 'POST',
 		headers: {
 		'Content-Type': 'application/json'
@@ -26,6 +27,7 @@ export async function fetchPersonalBestsByUser(id, sortBy, flagOldPb, currentPag
 			currentPage: currentPage,
 			limit: limitByPage,
 			trackFilter: trackFilter === null ? "" : trackFilter,
+			statutSortBy: statutSortBy,
 		})
 	});
 	const data = await response.json();
@@ -67,18 +69,19 @@ export async function fetchPersonalBestsByUser(id, sortBy, flagOldPb, currentPag
 	};
 }
 
-export async function fetchPersonalBestsAdmin(sortBy, flagOldPb, currentPage, limitByPage, trackFilter) {
-	const response = await fetch('/api/admin/personal-bests/list/', {
+export async function fetchPersonalBestsAdmin(sortBy, currentPage, limitByPage, trackFilter, usernameFilter, showOnlyPending) {
+	const response = await fetch(`${API_BASE}/api/admin/personal-bests/list/`, {
 		method: 'POST',
 		headers: {
 		'Content-Type': 'application/json'
 		},
 		body: JSON.stringify({
 			sortBy: sortBy,
-			flagOldPb: flagOldPb,
 			currentPage: currentPage,
 			limit: limitByPage,
 			trackFilter: trackFilter === null ? "" : trackFilter,
+			usernameFilter: usernameFilter,
+			flagPBValider: showOnlyPending,
 		})
 	});
 	const data = await response.json();
@@ -123,7 +126,7 @@ export async function fetchPersonalBestsAdmin(sortBy, flagOldPb, currentPage, li
 }
 
 export async function fetchPersonalBestsByTrack(id) {
-	const response = await fetch('/api/track/personal-best/' + id);
+	const response = await fetch(`${API_BASE}/api/track/personal-best/${id}`);
 	const data = await response.json();
 
 	if (data['error']) {
@@ -139,7 +142,7 @@ export async function fetchPersonalBestsByTrack(id) {
 export async function fetchPersonalBestsHistoryByTrack(id, page, sortBy, limit, flagOldPb, usernameFilter){
 	console.log("current page " + page);
 
-	const response = await fetch(`/api/track/personal-best/get-all/${id}`, {
+	const response = await fetch(`${API_BASE}/api/track/personal-best/get-all/${id}`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json'
@@ -150,6 +153,7 @@ export async function fetchPersonalBestsHistoryByTrack(id, page, sortBy, limit, 
 			sortBy: sortBy,
 			flagOldPb: flagOldPb,
 			usernameFilter: usernameFilter,
+			statutSort: "approved",
 		})
 	});
 	const data = await response.json();
@@ -165,7 +169,7 @@ export async function fetchPersonalBestsHistoryByTrack(id, page, sortBy, limit, 
 }
 
 export async function fetchAmountPB(username) {
-  	const response = await fetch(username ? `/api/personal-bests/count/${username}` : `/api/personal-bests/count`, {
+  	const response = await fetch(username ? `${API_BASE}/api/personal-bests/count/${username}` : `${API_BASE}/api/personal-bests/count`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json'
@@ -177,7 +181,7 @@ export async function fetchAmountPB(username) {
 
 export async function compareTimesWith(username)
 {
-	const response = await fetch(`/api/personal-bests/compare/${username || ''}`, {
+	const response = await fetch(`${API_BASE}/api/personal-bests/compare/${username || ''}`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json'

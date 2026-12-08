@@ -31,7 +31,7 @@ function PersonalBestAjouter({ tracks, currentTrackSelected = null, onSuccess = 
       return;
     fetchTrackDataOnly(trackId)
       .then(data => {
-        setTrack(data); // Ne te fie pas à "track" ici
+        setTrack(data);
         setSplits(Array(data.laps).fill(''));
       })
       .catch(err => {
@@ -111,6 +111,8 @@ function PersonalBestAjouter({ tracks, currentTrackSelected = null, onSuccess = 
     if (hasErrors) {
       return;
     }
+
+    console.log("coucou");
 
     const payload = {
       time: convertToMilliseconds(time),
@@ -220,9 +222,9 @@ function PersonalBestAjouter({ tracks, currentTrackSelected = null, onSuccess = 
                 onBlur={(e) => handleSplitBlur(index, e.target.value)}
                 required
               />
-                {/* {splitErrors[index] && (
+                {splitErrors[index] && (
                   <span style={{ color: 'red', fontSize: '0.9em' }}>{splitErrors[index]}</span>
-                )} */}
+                )}
             </div>
           ))}
          
@@ -264,7 +266,7 @@ function PersonalBestAjouter({ tracks, currentTrackSelected = null, onSuccess = 
                 !splits.length > 0
               }
           >
-              Enregistrer le temps
+              Enregistrer le tempsgerhesr
           </button>
         </div>
       </div>

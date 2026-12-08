@@ -83,98 +83,103 @@ class PersonalBestRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
     
-    public function getAllPersonalBestsWithRankForUser(User $user, string $sortBy, bool $flagOldPb, int $offset, int $limit, string $trackFilter): array
-    {
-        $conn           = $this->getEntityManager()->getConnection();
-        $orderBy        = $this->getOrderByWithSortBy($sortBy);
+    public function getAllPersonalBestsWithRankForUser(User $user, string $sortBy, bool $flagOldPb, int $offset, int $limit, string $trackFilter, string $statutSort): array
+{
+    $conn    = $this->getEntityManager()->getConnection();
+    $orderBy = $this->getOrderByWithSortBy($sortBy);
 
-        // dd($trackFilter);
+    $rankSelect = $flagOldPb
+        ? "CASE
+                WHEN pb.time = (
+                    SELECT MIN(pb2.time)
+                    FROM personal_best pb2
+                    WHERE pb2.user_id = pb.user_id
+                      AND pb2.track_id = pb.track_id
+                      AND pb2.statut = :statutRank
+                )
+                THEN r.`rank`
+                ELSE NULL
+           END"
+        : "r.`rank`";
 
-        $rankSelect = $flagOldPb
-            ? "CASE 
-                    WHEN pb.time = (
-                        SELECT MIN(pb2.time)
-                        FROM personal_best pb2
-                        WHERE pb2.user_id = pb.user_id
-                        AND pb2.track_id = pb.track_id
-                    )
-                    THEN r.`rank`
-                    ELSE NULL
-            END"
-            : "r.`rank`";
-
-        $sql = "
+    $sql = "
+        SELECT
+            pb.id AS pb_id,
+            pb.time,
+            pb.date,
+            pb.track_id,
+            t.track_name,
+            k.sprite_path AS kart_sprite,
+            c.sprite_path AS character_sprite,
+            $rankSelect AS `rank`,
+            k.name AS kart_name,
+            c.name AS character_name
+        FROM personal_best pb
+        LEFT JOIN (
             SELECT
-                pb.id AS pb_id,
-                pb.time,
-                pb.date,
-                pb.track_id,
-                t.track_name,
-                k.sprite_path AS kart_sprite,
-                c.sprite_path AS character_sprite,
-                $rankSelect AS `rank`,
-                k.name AS kart_name,
-                c.name AS character_name
-            FROM personal_best pb
-            INNER JOIN (
-                SELECT
-                    id,
-                    track_id,
-                    RANK() OVER (PARTITION BY track_id ORDER BY time ASC) AS `rank`
-                FROM personal_best
-            ) r ON pb.id = r.id
-            INNER JOIN track t ON t.id = pb.track_id
-            INNER JOIN `character` c ON c.id = pb.charac_id
-            INNER JOIN kart k ON k.id = pb.kart_id
-            WHERE pb.user_id = :userId AND pb.statut = :validateStatut";
-            if($trackFilter !== "")
-            {
-                $sql .= " AND pb.track_id = :trackId ";
-            }
+                id,
+                RANK() OVER (PARTITION BY track_id ORDER BY time ASC) AS `rank`
+            FROM personal_best
+            WHERE statut = 'approved'
+        ) r ON pb.id = r.id
+        INNER JOIN track t ON t.id = pb.track_id
+        INNER JOIN `character` c ON c.id = pb.charac_id
+        INNER JOIN kart k ON k.id = pb.kart_id
+        WHERE pb.user_id = :userId
+          AND pb.statut = :validateStatut";
 
-        if (!$flagOldPb) {
-            $sql .= " AND pb.time = (
-                        SELECT MIN(pb2.time)
-                        FROM personal_best pb2
-                        WHERE pb2.user_id = pb.user_id
-                        AND pb2.track_id = pb.track_id
-                    )";
-        }
+    if ($trackFilter !== "") {
+        $sql .= " AND pb.track_id = :trackId ";
+    }
 
-        $sql .= " ORDER BY " . $orderBy . " ASC LIMIT " . $limit . " OFFSET " . $offset;
+    if (!$flagOldPb) {
+        $sql .= " AND pb.time = (
+                    SELECT MIN(pb2.time)
+                    FROM personal_best pb2
+                    WHERE pb2.user_id = pb.user_id
+                      AND pb2.track_id = pb.track_id
+                      AND pb2.statut = :statutMin
+                )";
+    }
 
-        $stmt = $conn->prepare($sql);
-        $stmt->bindValue('userId', $user->getId());
-        $stmt->bindValue('validateStatut', "approved");
-        
-        if($trackFilter !== "")
-        {
-            $stmt->bindValue('trackId', $trackFilter);
-        }
-        $results = $stmt->executeQuery()->fetchAllAssociative();
+    $sql .= " ORDER BY " . $orderBy . " ASC LIMIT " . $limit . " OFFSET " . $offset;
 
-        return $results;
-    }    
+    $stmt = $conn->prepare($sql);
+    $stmt->bindValue('userId', $user->getId());
+    $stmt->bindValue('validateStatut', $statutSort);
+
+    if ($flagOldPb) {
+        $stmt->bindValue('statutRank', $statutSort);
+    } else {
+        $stmt->bindValue('statutMin', $statutSort);
+    }
+
+    if ($trackFilter !== "") {
+        $stmt->bindValue('trackId', $trackFilter);
+    }
+
+    return $stmt->executeQuery()->fetchAllAssociative();
+} 
     
-    public function getAllPersonalBests(string $sortBy, bool $flagOldPb, int $offset, int $limit, string $trackFilter): array
+    public function getAllPersonalBests(string $sortBy, int $offset, int $limit, string $trackFilter, bool $flagPBValider, string $usernameFilter = ""): array
     {
         $conn           = $this->getEntityManager()->getConnection();
         $orderBy        = $this->getOrderByWithSortBy($sortBy);
 
         // dd($trackFilter);
 
-        $rankSelect = $flagOldPb
-            ? "CASE 
-                    WHEN pb.time = (
-                        SELECT MIN(pb2.time)
-                        FROM personal_best pb2
-                        WHERE pb2.user_id = pb.user_id
-                        AND pb2.track_id = pb.track_id
-                    )
-                    THEN r.`rank`
-                    ELSE NULL
-            END"
-            : "r.`rank`";
+        // $rankSelect = $flagOldPb
+        //     ? "CASE 
+        //             WHEN pb.time = (
+        //                 SELECT MIN(pb2.time)
+        //                 FROM personal_best pb2
+        //                 WHERE pb2.user_id = pb.user_id
+        //                 AND pb2.track_id = pb.track_id
+        //             )
+        //             THEN r.`rank`
+        //             ELSE NULL
+        //     END"
+        //     : "r.`rank`";
 
         $sql = "
             SELECT
@@ -185,7 +190,7 @@ class PersonalBestRepository extends ServiceEntityRepository
                 t.track_name,
                 k.sprite_path AS kart_sprite,
                 c.sprite_path AS character_sprite,
-                $rankSelect AS `rank`,
+                r.rank AS `rank`,
                 k.name AS kart_name,
                 c.name AS character_name,
                 pb.statut AS statut,
@@ -206,15 +211,23 @@ class PersonalBestRepository extends ServiceEntityRepository
             {
                 $sql .= " AND pb.track_id = :trackId ";
             }
+            if($usernameFilter !== "")
+            {
+                $sql .= " AND u.username = :usernameFilter";
+            }
+            if($flagPBValider)
+            {
+                $sql .= " AND pb.statut = :statut";
+            }
 
-        if (!$flagOldPb) {
-            $sql .= " AND pb.time = (
-                        SELECT MIN(pb2.time)
-                        FROM personal_best pb2
-                        WHERE pb2.user_id = pb.user_id
-                        AND pb2.track_id = pb.track_id
-                    )";
-        }
+        // if (!$flagOldPb) {
+        //     $sql .= " AND pb.time = (
+        //                 SELECT MIN(pb2.time)
+        //                 FROM personal_best pb2
+        //                 WHERE pb2.user_id = pb.user_id
+        //                 AND pb2.track_id = pb.track_id
+        //             )";
+        // }
 
         $sql .= " ORDER BY " . $orderBy . " ASC LIMIT " . $limit . " OFFSET " . $offset;
 
@@ -226,12 +239,23 @@ class PersonalBestRepository extends ServiceEntityRepository
         {
             $stmt->bindValue('trackId', $trackFilter);
         }
+
+        if($usernameFilter !== "")
+        {
+            $stmt->bindValue('usernameFilter', $usernameFilter);
+        }
+
+        if($flagPBValider)
+        {
+            $stmt->bindValue('statut', "pending");
+        }
+
         $results = $stmt->executeQuery()->fetchAllAssociative();
 
         return $results;
     }
 
-    public function countByUser(User $user, string $trackFilter, bool $flagOldPb): int
+    public function countByUser(User $user, string $trackFilter, bool $flagOldPb, string $statutSort): int
     {
         $conn = $this->getEntityManager()->getConnection();
 
@@ -239,6 +263,7 @@ class PersonalBestRepository extends ServiceEntityRepository
             SELECT COUNT(*) AS total
             FROM personal_best pb
             WHERE pb.user_id = :userId
+            AND pb.statut = :validateStatut
         ";
 
         if (!$flagOldPb) {
@@ -265,35 +290,49 @@ class PersonalBestRepository extends ServiceEntityRepository
             $stmt->bindValue('trackId', $trackFilter);
         }
 
+        if($statutSort !== "")
+            $stmt->bindValue('validateStatut', $statutSort);
+
         $result = $stmt->executeQuery()->fetchAssociative();
 
         return (int) $result['total'];
     }    
     
     
-    public function adminCountPB(string $trackFilter, bool $flagOldPb): int
+    public function adminCountPB(string $trackFilter, string $usernameFilter, bool $flagPBValider): int
     {
         $conn = $this->getEntityManager()->getConnection();
 
         $sql = "
             SELECT COUNT(*) AS total
             FROM personal_best pb
+            INNER JOIN user u ON u.id = pb.user_id
         ";
 
-        if (!$flagOldPb) {
-            $sql .= " WHERE pb.time = (
-                SELECT MIN(pb2.time)
-                FROM personal_best pb2
-                WHERE pb2.user_id = pb.user_id
-                AND pb2.track_id = pb.track_id
-            )";
-        }
+        // if (!$flagOldPb) {
+        //     $sql .= " WHERE pb.time = (
+        //         SELECT MIN(pb2.time)
+        //         FROM personal_best pb2
+        //         WHERE pb2.user_id = pb.user_id
+        //         AND pb2.track_id = pb.track_id
+        //     )";
+        // }
 
         // dd($trackFilter);
 
         if($trackFilter !== "")
         {
             $sql .= " AND pb.track_id = :trackId ";
+        }
+
+        if($usernameFilter !== "")
+        {
+            $sql .= "AND u.username = :usernameFilter";
+        }
+
+        if($flagPBValider)
+        {
+            $sql .= " AND pb.statut = :statut";
         }
 
         $stmt = $conn->prepare($sql);
@@ -304,17 +343,28 @@ class PersonalBestRepository extends ServiceEntityRepository
             $stmt->bindValue('trackId', $trackFilter);
         }
 
+        if($usernameFilter !== "")
+        {
+            $stmt->bindValue('usernameFilter', $usernameFilter);
+        }
+
+        if($flagPBValider)
+        {
+            $stmt->bindValue('statut', 'pending');
+        }
+
         $result = $stmt->executeQuery()->fetchAssociative();
 
         return (int) $result['total'];
     }
 
-    public function getAllTracksWithPagination(Track $track, int $limit, int $offset, string $sortBy, string $usernameFilter, $flagOldPb = false)
+    public function getAllTracksWithPagination(Track $track, int $limit, int $offset, string $sortBy, string $usernameFilter, string $statutSort, $flagOldPb = false)
     {
         $orderBy = $this->getOrderByWithSortBy($sortBy);
 
         $query = $this->createQueryBuilder('pb')
-                    ->where('pb.track = :track');
+                    ->where('pb.track = :track')
+                    ->andWhere('pb.statut = :statut');
 
                     if($usernameFilter !== null && $usernameFilter !== "")
                     {
@@ -327,7 +377,7 @@ class PersonalBestRepository extends ServiceEntityRepository
                         $query->andWhere('pb.time = (
                             SELECT MIN(pb2.time)
                             FROM App\Entity\PersonalBest pb2
-                            WHERE pb2.user = pb.user AND pb2.track = :track
+                            WHERE pb2.user = pb.user AND pb2.track = :track AND pb2.statut = :statut
                         )');
                     }
                     $query->leftJoin('pb.user', 'u')
@@ -337,7 +387,7 @@ class PersonalBestRepository extends ServiceEntityRepository
                         ->setMaxResults($limit)
                         ->orderBy($orderBy, 'ASC');
                     
-
+        $query->setParameter('statut', $statutSort);
         // dd($query->getQuery()->getSQL());
 
         return $query->getQuery()->getResult();

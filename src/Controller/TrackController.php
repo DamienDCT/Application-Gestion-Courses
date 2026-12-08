@@ -148,10 +148,11 @@ class TrackController extends AbstractController
         $flagOldPb      = $data['flagOldPb'];
         $offset         = ($page - 1) * $limit;
         $usernameFilter = $data['usernameFilter'];
+        $statutSort     = $data['statutSort'];
 
         // dump($page, $limit, $offset);die;
 
-        $allPBs = $personalBestRepository->getAllTracksWithPagination($track, $limit, $offset, $sortBy, $usernameFilter, $flagOldPb);
+        $allPBs = $personalBestRepository->getAllTracksWithPagination($track, $limit, $offset, $sortBy, $usernameFilter, $statutSort, $flagOldPb);
 
         $personalBestsArray = [];
         foreach ($allPBs as $pb) {

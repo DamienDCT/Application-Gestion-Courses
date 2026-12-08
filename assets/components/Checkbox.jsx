@@ -1,10 +1,10 @@
 import React from "react";
 import "../styles/checkbox.css";
 
-function Checkbox({ onCheckboxChanged }) {
+function Checkbox({ onCheckboxChanged, label }) {
   return (
     <label className="form-item-checkbox" htmlFor="checkbox-old-pb">
-      Afficher tous les PBs
+      {label == null ? "Afficher tous les PBs" : label}
       <input
         id="checkbox-old-pb"
         name="checkbox-old-pb"

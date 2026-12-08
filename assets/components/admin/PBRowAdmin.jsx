@@ -1,10 +1,10 @@
 import React from 'react';
 import Tippy from '@tippyjs/react';
-import '../../styles/admin/PBRowAdmin.css'; // Ajoute les styles séparés ici si tu préfères
+import '../../styles/admin/PBRowAdmin.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronRight, faBan } from '@fortawesome/free-solid-svg-icons';
 
-function PBRowAdmin({ pb, isOdd  }) {
+function PBRowAdmin({ pb, isOdd, openEditModal }) {
   const rowClass = `pb-admin-row border-gradient-reverse-${isOdd ? 'odd' : 'even'}`;
 
   const rowStatutClass = `row-statut ${pb.statut}`
@@ -26,7 +26,6 @@ function PBRowAdmin({ pb, isOdd  }) {
   return (
     <div className={rowClass}>
       <div className="pb-admin-image">
-        {/* <img src={pb.track.trackSprite || '/uploads/sprites/trackExample.png'} alt="Track sprite" /> */}
         <div className="pb-admin-track-name">{pb.track.name}</div>
       </div>
       <div class="pb-admin-user">
@@ -49,7 +48,7 @@ function PBRowAdmin({ pb, isOdd  }) {
       </div>
       <div className="pb-admin-forward-container">
         <Tippy content="Modifier ce temps">
-          <a href={`/dashboard/track/${pb.track.id}`} className="pb-admin-track-forward">
+          <a onClick={openEditModal} className="pb-admin-track-forward">
             <FontAwesomeIcon icon={faChevronRight} color="white" size="2x" />
           </a>
         </Tippy>
