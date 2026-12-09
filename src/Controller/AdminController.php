@@ -4,8 +4,10 @@ namespace App\Controller;
 
 use App\Entity\Character;
 use App\Entity\Kart;
+use App\Entity\PersonalBest;
 use App\Entity\Track;
 use App\Entity\User;
+use App\Enum\PBStatut;
 use App\Repository\PersonalBestRepository;
 use App\Service\PersonalBestService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -277,5 +279,57 @@ class AdminController extends AbstractController
             'currentPage' => $page,
             'totalCount' => $totalCount
         ]);
+    }
+    #[Route('/api/admin/personal-bests/bulk-update-statut/', name: 'api_admin_personal_bests_bulk_update_statut', methods: ['POST'])]
+    public function apiAdminBulkUpdatePersonalBestStatut(Request $request, Security $security): JsonResponse
+    {
+        if (!$security->isGranted("ROLE_ADMIN")) {
+            return new JsonResponse([
+                "statut" => "error",
+                "message" => "Vous n'êtes pas autorisés"
+            ], 403);
+        }
+
+        $content = json_decode($request->getContent(), true);
+
+        $ids       = $content['ids'] ?? null;
+        $statutRaw = $content['statut'] ?? null;
+
+        if (!is_array($ids) || count($ids) === 0) {
+            return new JsonResponse([
+                "statut" => "error",
+                "message" => "Aucun temps sélectionné."
+            ], 400);
+        }
+
+        // Conversion en enum (null si la valeur n'existe pas dans PBStatut)
+        $statut = is_string($statutRaw) ? PBStatut::tryFrom($statutRaw) : null;
+
+        // On n'autorise que l'acceptation ou le refus (pas de retour à "pending")
+        if ($statut === null || $statut === PBStatut::PENDING) {
+            return new JsonResponse([
+                "statut" => "error",
+                "message" => "Statut invalide."
+            ], 400);
+        }
+
+        // On ne garde que des entiers uniques
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+
+        $personalBests = $this->em->getRepository(PersonalBest::class)->findBy(['id' => $ids]);
+
+        $updatedCount = 0;
+        foreach ($personalBests as $pb) {
+            $pb->setStatut($statut);
+            $updatedCount++;
+        }
+
+        $this->em->flush();
+
+        return new JsonResponse([
+            "statut" => "success",
+            "message" => $updatedCount . " temps mis à jour avec succès.",
+            "updatedCount" => $updatedCount
+        ], 200);
     }
 }

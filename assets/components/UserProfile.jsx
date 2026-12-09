@@ -7,6 +7,7 @@ import { fetchTracks } from '../api/ApiTrack.js';
 import Swal from 'sweetalert2';
 import '../styles/userProfile.css';
 import { getConnectedUser, savePreferences } from '../api/ApiUser.js';
+import { toPayload } from '../api/ApiHelper.js';
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -132,6 +133,8 @@ function UserProfile({ isCurrentUser = true }) {
   const [error, setError]                   = useState(null);
   const [user, setUser]                     = useState(null);
 
+
+
   const showToast = (icon, title) =>
     Swal.fire({
       toast: true,
@@ -180,7 +183,7 @@ function UserProfile({ isCurrentUser = true }) {
     }
 
     try {
-      await savePreferences(draftFavorites);
+      await savePreferences(toPayload(draftFavorites));
       setFavorites(draftFavorites);
       setIsEditing(false);
       showToast('success', 'Vos favoris ont bien été enregistrés');

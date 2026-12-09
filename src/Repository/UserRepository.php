@@ -42,8 +42,9 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $query = $this->createQueryBuilder('u')
                 ->select('u.username AS username, u.id as userId')
                 ->where('u.username LIKE :matchValue')
-                ->setParameter('matchValue', '%' . $matchedValue . '%')
+                ->setParameter('matchValue', '%' . addcslashes($matchedValue, '%_\\') . '%')
                 ->setMaxResults(10);
+
 
         return $query->getQuery()->getResult();
     }

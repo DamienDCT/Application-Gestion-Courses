@@ -113,7 +113,8 @@ class PersonalBestRepository extends ServiceEntityRepository
             c.sprite_path AS character_sprite,
             $rankSelect AS `rank`,
             k.name AS kart_name,
-            c.name AS character_name
+            c.name AS character_name,
+            pb.statut AS statut
         FROM personal_best pb
         LEFT JOIN (
             SELECT

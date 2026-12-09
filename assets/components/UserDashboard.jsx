@@ -1,64 +1,55 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import PBList from './PBList';
-import AmountPBSubscribed from './AmountPBSubscribed';
-import { fetchAmountPB } from '../api/ApiPersonalBest.js';
-import '../styles/UserDashboard.css'; // Assurez-vous d'avoir ce fichier CSS pour les styles
 import UserMainStats from './UserMainStats.jsx';
 import MultipleStats from './MultipleStats.jsx';
 import { PageTitleContext } from '../context/PageTitleContext';
 import { API_BASE, getPathParts } from '../context.js';
+import '../styles/UserDashboard.css';
 
 function UserDashboard() {
-  const [userData, setUserData] = useState(null);
+  const [dashboard, setDashboard] = useState(null); // { user, isCurrentUser }
   const [error, setError] = useState(null);
-  const [amountPB, setAmountPB] = useState(null);
-  const [isCurrentUser, setIsCurrentUser] = useState(null);
-  const [userPreferences, setUserPreferences] = useState(null);
-  const [statistics, setStatistics] = useState(null);
-
   const { setPageTitle } = useContext(PageTitleContext);
 
+  // "/dashboard" -> pas de pseudo | "/dashboard/zerkoys" -> "zerkoys"
+  const username = getPathParts()[1] || null;
 
-  // "/dashboard"          -> ['dashboard']            -> pas de pseudo
-  // "/dashboard/zerkoys"  -> ['dashboard', 'zerkoys'] -> "zerkoys"
-  const parts = getPathParts();
-  const username = parts[1] || null;
-
-  // Obtenir le pseudo depuis l'URL actuelle
   useEffect(() => {
-    fetch(`${API_BASE}/api/dashboard/${username || ''}`)
-      .then(res => {
-        if (!res.ok) throw new Error('Utilisateur non trouvé');
+    const controller = new AbortController();
+    setError(null);
+
+    fetch(`${API_BASE}/api/dashboard/${username || ''}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(res.status === 404 ? 'Utilisateur non trouvé' : 'Erreur de chargement du tableau de bord');
+        }
         return res.json();
       })
-      .then(data => {
-        setUserData(data.user);
-        setIsCurrentUser(data.isCurrentUser);
+      .then((data) => {
+        setDashboard({ user: data.user, isCurrentUser: data.isCurrentUser });
         setPageTitle(data.user.username);
-        setUserPreferences(data.user.preferences);
-        setStatistics(data.user.statistics);
       })
-      .catch(err => setError(err.message));
-  }, []);
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError(err.message);
+      });
 
-  useEffect(() => {
-    fetchAmountPB(username)
-      .then(data => {
-        setAmountPB(data.amountPB);
-      })
-      .catch(err => setError(err.message + " dans UserDashboard.jsx"));
-  }, []);
+    return () => controller.abort();
+    // setPageTitle volontairement hors deps (voir répercussions)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [username]);
 
   if (error) return <p style={{ color: 'red' }}>{error}</p>;
-  if (!userData) return <p>Chargement...</p>;
+  if (!dashboard) return <p>Chargement...</p>;
+
+  const { user, isCurrentUser } = dashboard;
+  const { preferences, statistics } = user;
 
   return (
     <>
-      <UserMainStats userPreferences={userPreferences} bestTrack={statistics.bestTrack} />
-
-      <PBList username={userData.username} userId={parseInt(userData.id)} isCurrentUser={isCurrentUser}/>
-      <MultipleStats userPreferences={userPreferences} statistics={statistics} />
-      {/* <AmountPBSubscribed amountPB={amountPB} /> */}
+      <UserMainStats userPreferences={preferences} bestTrack={statistics?.bestTrack} />
+      <PBList username={user.username} isCurrentUser={isCurrentUser} />
+      <MultipleStats userPreferences={preferences} statistics={statistics} />
+      {/* <AmountPBSubscribed /> : à réactiver en laissant le composant charger son compteur lui-même */}
     </>
   );
 }

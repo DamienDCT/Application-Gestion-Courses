@@ -51,6 +51,7 @@ class PersonalBestService
                 'kartName' => $row['kart_name'],
                 'date' => (new \DateTime($row['date']))->format('d-m-Y'),
                 'splits' => $splits,
+                'statut' => $row['statut']
             ];
 
         }

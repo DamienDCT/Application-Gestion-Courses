@@ -1,19 +1,28 @@
-import React from 'react';
+import React, { memo } from 'react';
 import Tippy from '@tippyjs/react';
-import '../styles/PBRow.css'; // Ajoute les styles séparés ici si tu préfères
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import PBRank from './utils/PBRank';
+import '../styles/PBRow.css';
 
-function PBRow({ pb, isOdd  }) {
+const DEFAULT_TRACK_SPRITE = '/uploads/sprites/trackExample.png';
+
+function PBRow({ pb, isOdd }) {
   const rowClass = `pb-row border-gradient-reverse-${isOdd ? 'odd' : 'even'}`;
 
   return (
     <div className={rowClass}>
       <div className="pb-image">
-        <img src={pb.track.trackSprite || '/uploads/sprites/trackExample.png'} alt="Track sprite" />
+        <img
+          src={pb.track.trackSprite || DEFAULT_TRACK_SPRITE}
+          alt="Track sprite"
+          loading="lazy"
+          decoding="async"
+        />
         <div className="pb-track-name">{pb.track.name}</div>
       </div>
-      <div class="pb-user">
+
+      <div className="pb-user">
         <div className="pb-img-wrapper">
           <Tippy content={pb.characterName || 'Inconnu'}>
             <img src={pb.characterSprite} alt="Character sprite" className="pb-character-sprite" />
@@ -26,14 +35,9 @@ function PBRow({ pb, isOdd  }) {
         </Tippy>
         <div className="pb-detail">{pb.username || pb.user?.username || 'Inconnu'}</div>
       </div>
+
       <div className="pb-detail">
-        {pb.rank === null ? 
-          <Tippy content="Obsolète">
-            <FontAwesomeIcon icon={faBan} color="white" size="lg" />
-          </Tippy>
-          : 
-          '#' + pb.rank
-          }
+        <PBRank rank={pb.rank} statut={pb.statut} />
       </div>
       <div className="pb-detail">{pb.formatTime()}</div>
       <div className="pb-detail">
@@ -47,4 +51,4 @@ function PBRow({ pb, isOdd  }) {
   );
 }
 
-export default PBRow;
+export default memo(PBRow);

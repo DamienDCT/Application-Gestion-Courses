@@ -29,21 +29,18 @@ export async function getConnectedUser() {
   return user;
 }
 
-export async function fetchMatchingUsers(matchingValue = "") {
-  const response = await fetch(`${API_BASE}/api/user/get-matching/`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ 
-      matchingValue: matchingValue
-    })
-  });
+export async function fetchMatchingUsers(matchingValue = "", signal) {
+  const response = await fetch(
+    `${API_BASE}/api/users/search?q=${encodeURIComponent(matchingValue)}`,
+    { signal }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Erreur serveur (${response.status})`);
+  }
 
   const data = await response.json();
-
-  const matchedUsers = data['matchingUsers'];
-  return matchedUsers;
+  return data['matchingUsers'];
 }
 
 export async function fetchAllUsers(page, limit){
@@ -101,19 +98,5 @@ export async function fetchAllUsers(page, limit){
 	};
 }
 
-export async function savePreferences(preferences) {
-  const response = await fetch(`${API_BASE}/api/user/save-preferences/`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ 
-        preferences: preferences, 
-    })
-  });
-  const data = await response.json();
-
-  console.log(data);
-  const user = data['user'];
-  return user;
-}
+export const savePreferences = (preferences) =>
+  apiFetch('/api/user/save-preferences/', { method: 'POST', json: { preferences } });

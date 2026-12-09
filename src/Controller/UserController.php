@@ -146,6 +146,16 @@ class UserController extends AbstractController
         return $preferences;
     }
 
+    #[Route('/api/users/search', name: 'api_user_search', methods: ['GET'])]
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $q = trim($request->query->getString('q'));
+
+        return new JsonResponse([
+            'matchingUsers' => mb_strlen($q) < 2 ? [] : $this->userRepository->getMatchingUsers($q),
+        ]);
+    }
+
     #[Route('/api/verify-connection/user/', name: 'api_verify_connection_user', methods: ['GET'])]
     public function checkUserConnected(Security $security): JsonResponse
     {
@@ -207,27 +217,36 @@ class UserController extends AbstractController
     }
 
     #[Route('/api/user/save-preferences/', name: 'api_user_save_preferences', methods: ['POST'])]
-    public function apiUserSavePreferences(Request $request, Security $security, EntityManagerInterface $em): Response
+    public function apiUserSavePreferences(Request $request, EntityManagerInterface $em): JsonResponse
     {
-        $user = $security->getUser();
-
-        if ($user === null) {
-            return $this->redirectToRoute("app_login");
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Non authentifié'], 401);
         }
 
-        $preferences = json_decode($request->getContent(), true)['preferences'] ?? [];
-
-        $kart      = $em->find(Kart::class, $preferences['kartId'] ?? 0);
-        $character = $em->find(Character::class, $preferences['characterId'] ?? 0);
-        $track     = $em->find(Track::class, $preferences['mapId'] ?? 0);
-
-        if (!$kart || !$character || !$track) {
-            return new JsonResponse(['error' => 'Kart, personnage ou map introuvable'], 404);
+        $preferences = json_decode($request->getContent(), true)['preferences'] ?? null;
+        if (!is_array($preferences)) {
+            return new JsonResponse(['error' => 'Payload invalide'], 400);
         }
 
-        $user->setPreferredKart($kart);
-        $user->setPreferredCharacter($character);
-        $user->setPreferredMap($track);
+        $fields = [
+            'kartId'      => [Kart::class,      'setPreferredKart'],
+            'characterId' => [Character::class, 'setPreferredCharacter'],
+            'mapId'       => [Track::class,     'setPreferredMap'],
+        ];
+
+        foreach ($fields as $key => [$class, $setter]) {
+            $id = $preferences[$key] ?? null;
+            $entity = null;
+
+            if ($id !== null && $id !== '') {
+                $entity = $em->find($class, $id);
+                if (!$entity) {
+                    return new JsonResponse(['error' => "$key introuvable"], 404);
+                }
+            }
+            $user->$setter($entity);
+        }
 
         $em->flush();
 

@@ -3,8 +3,9 @@ import Tippy from '@tippyjs/react';
 import '../../styles/admin/PBRowAdmin.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronRight, faBan } from '@fortawesome/free-solid-svg-icons';
+import PBRank from '../utils/PBRank';
 
-function PBRowAdmin({ pb, isOdd, openEditModal }) {
+function PBRowAdmin({ pb, isOdd, openEditModal, isSelected = false, onToggleSelect = () => {} }) {
   const rowClass = `pb-admin-row border-gradient-reverse-${isOdd ? 'odd' : 'even'}`;
 
   const rowStatutClass = `row-statut ${pb.statut}`
@@ -25,20 +26,22 @@ function PBRowAdmin({ pb, isOdd, openEditModal }) {
 
   return (
     <div className={rowClass}>
+      <div className="pb-admin-select">
+        <input
+          type="checkbox"
+          checked={isSelected}
+          onChange={() => onToggleSelect(pb.id)}
+          aria-label="Sélectionner ce temps"
+        />
+      </div>
       <div className="pb-admin-image">
         <div className="pb-admin-track-name">{pb.track.name}</div>
       </div>
-      <div class="pb-admin-user">
+      <div className="pb-admin-user">
         <div className="pb-admin-detail">{pb.username || pb.user?.username || 'Inconnu'}</div>
       </div>
       <div className="pb-admin-detail">
-        {pb.rank === null ? 
-          <Tippy content="Obsolète">  
-            <FontAwesomeIcon icon={faBan} color="white" size="lg" />
-          </Tippy>
-          : 
-          '#' + pb.rank
-          }
+        <PBRank rank={pb.rank} statut={pb.statut} />
       </div>
       <div className="pb-admin-detail">{pb.formatTime()}</div>
       <div className="pb-admin-detail">

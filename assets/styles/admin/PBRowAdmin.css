@@ -2,7 +2,7 @@
   position: relative;
   /* important */
   display: grid;
-  grid-template-columns: 1fr 0.8fr 0.5fr 0.5fr 0.2fr 0.2fr;
+  grid-template-columns: 40px 1fr 0.8fr 0.5fr 0.5fr 0.2fr 0.2fr;
   align-items: center;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 12px;
